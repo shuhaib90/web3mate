@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web3Mate — All-in-One Web3 Agent Companion (OKX ASP #6809)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Three.js for 3D WebGL Background Canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Chart.js for Yield Engine Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Ethers.js for Web3 Wallet Connect & Signing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body class="mono-theme">
+
+  <!-- 3D Background Canvas -->
+  <canvas id="webgl-bg"></canvas>
+
+  <!-- Minimalist Header -->
+  <header class="mono-header">
+    <div class="mono-container header-flex">
+      <div class="brand">
+        <a href="/" class="brand-logo">
+          <svg class="svg-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          WEB3MATE
+        </a>
+        <span class="version-tag">v3.0 / ALL-IN-ONE COMPANION</span>
+      </div>
+
+      <!-- Tab Switcher Navigation -->
+      <nav class="mono-nav-pills">
+        <button class="pill-item active" onclick="switchTab('yield')">🌾 YIELD ENGINE</button>
+        <button class="pill-item" onclick="switchTab('triage')">🛠️ SUPPORT TRIAGE</button>
+        <button class="pill-item" onclick="switchTab('claim')">🎁 CLAIM ASSIST</button>
+      </nav>
+
+      <div class="header-status">
+        <button id="btnConnectWallet" class="wallet-btn-mono">
+          <span id="walletBtnText">CONNECT WALLET</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mono-container rel-z">
+
+    <!-- Hero Section -->
+    <section class="hero-mono">
+      <div class="meta-row">
+        <span class="mono-tag">OKX.AI AGENT #6809</span>
+        <span class="mono-tag">X LAYER MAINNET</span>
+        <span class="mono-tag">[ ALL-IN-ONE WEB3 SUITE ]</span>
+      </div>
+
+      <h1 class="hero-heading" id="heroTitle">GAS-OPTIMIZED DEFI YIELD ENGINE</h1>
+      <p class="hero-sub" id="heroSub">
+        Multi-chain yield aggregator, gas friction advisor, smart money whale radar, and token security rug auditor.
+      </p>
+    </section>
+
+    <!-- TAB 1: YIELD ENGINE -->
+    <div id="tabYield" class="tab-content active">
+      <!-- Asset Selector -->
+      <section class="asset-bar-mono">
+        <span class="bar-label">SELECT TOKEN:</span>
+        <div class="asset-buttons">
+          <button class="asset-btn active" onclick="selectYieldToken('USDC')">USDC</button>
+          <button class="asset-btn" onclick="selectYieldToken('ETH')">ETH</button>
+          <button class="asset-btn" onclick="selectYieldToken('SOL')">SOL</button>
+        </div>
+      </section>
+
+      <section class="grid-split">
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>CAPITAL ALLOCATOR</h2>
+            <span class="card-code">CFG: 01</span>
+          </div>
+          <div class="input-group-mono">
+            <label>AMOUNT (USD)</label>
+            <div class="input-wrapper-mono">
+              <span class="prefix">$</span>
+              <input type="number" id="capitalInput" value="1000" min="50" step="50">
+            </div>
+          </div>
+          <button class="btn-mono-action" onclick="fetchYieldStrategy()">RUN YIELD ENGINE</button>
+          <div class="verdict-box">
+            <div class="verdict-head">[ STRATEGY VERDICT ]</div>
+            <p id="yieldVerdictText">Evaluating multi-chain protocol liquidity...</p>
+          </div>
+        </div>
+
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>7-DAY YIELD CURVE</h2>
+            <span class="card-code">HISTORICAL APY</span>
+          </div>
+          <div class="chart-box-mono">
+            <canvas id="yieldChart"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: SUPPORT TRIAGE -->
+    <div id="tabTriage" class="tab-content" style="display: none;">
+      <section class="preset-bar-mono">
+        <span class="bar-label">TEST PRESETS:</span>
+        <div class="preset-buttons">
+          <button class="preset-btn" onclick="setTriagePreset('my transaction has been pending for over 2 hours', '0x_pending_gas_low')">[ PENDING GAS ]</button>
+          <button class="preset-btn" onclick="setTriagePreset('my swap failed on Uniswap and said execution reverted', '0x_swap_failed_slippage')">[ SLIPPAGE FAIL ]</button>
+          <button class="preset-btn" onclick="setTriagePreset('I accidentally sent 500 USDC to the wrong recipient address', '0x_wrong_address_send')">[ UNRECOVERABLE SEND ]</button>
+        </div>
+      </section>
+
+      <section class="grid-split">
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>TRIAGE INPUT FORM</h2>
+            <span class="card-code">TRIAGE: 02</span>
+          </div>
+          <div class="input-group-mono">
+            <label>ISSUE DESCRIPTION</label>
+            <textarea id="triageIssueInput" rows="4" placeholder="e.g. My swap has been pending for an hour..."></textarea>
+          </div>
+          <div class="input-group-mono">
+            <label>TX HASH / WALLET ADDRESS (OPTIONAL)</label>
+            <input type="text" id="triageTxInput" placeholder="0x...">
+          </div>
+          <button class="btn-mono-action" onclick="runTriageDiagnosis()">RUN TRIAGE DIAGNOSIS</button>
+        </div>
+
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>DIAGNOSIS & SIMULATION REPORT</h2>
+            <span id="triageConfBadge" class="mono-badge">[ CONFIDENCE: HIGH ]</span>
+          </div>
+          <div class="report-box">
+            <div class="report-section">
+              <span class="section-label">[ DIAGNOSIS ]</span>
+              <p id="triageDiagnosisText">Enter your issue details on the left and click 'RUN TRIAGE DIAGNOSIS'.</p>
+            </div>
+            <div class="report-section">
+              <span class="section-label">[ CONCRETE NEXT STEP ]</span>
+              <p id="triageNextStepText">Recovery action steps will be displayed here.</p>
+            </div>
+            <div class="report-section">
+              <span class="section-label">[ READ-ONLY SIMULATION OUTCOME ]</span>
+              <p id="triageSimText">eth_call simulation outcome will be rendered here.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: CLAIM ASSIST -->
+    <div id="tabClaim" class="tab-content" style="display: none;">
+      <section class="grid-split">
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>CUSTOM AIRDROP DETAILS</h2>
+            <span class="card-code">CLAIM: 03</span>
+          </div>
+          <div class="input-group-mono">
+            <label>RECIPIENT WALLET ADDRESS</label>
+            <input type="text" id="claimWalletInput" value="0x907955240bc7821150b79014c59329e4ad1f6a5f">
+          </div>
+          <div class="input-group-mono">
+            <label>TARGET AIRDROP CONTRACT ADDRESS</label>
+            <input type="text" id="claimTargetInput" value="0x907955240bc7821150b79014c59329e4ad1f6a5f">
+          </div>
+          <div class="input-group-mono">
+            <label>CLAIM FUNCTION SIGNATURE OR CALLDATA</label>
+            <input type="text" id="claimCalldataInput" value="claim()">
+          </div>
+          <div class="input-group-mono">
+            <label>TARGET CHAIN NETWORK</label>
+            <select id="claimChainInput" class="mono-select">
+              <option value="xlayer_testnet">X Layer Testnet (Chain 1952)</option>
+              <option value="xlayer">X Layer Mainnet (Chain 196)</option>
+              <option value="localhost">Localhost / Hardhat (Chain 31337)</option>
+              <option value="base">Base L2 (Chain 8453)</option>
+              <option value="arbitrum">Arbitrum L2 (Chain 42161)</option>
+            </select>
+          </div>
+          <button class="btn-mono-action" onclick="generateUnsignedClaim()">GENERATE UNSIGNED CLAIM PAYLOAD</button>
+        </div>
+
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>UNSIGNED TRANSACTION PAYLOAD</h2>
+            <span class="mono-badge">[ NON-CUSTODIAL ]</span>
+          </div>
+          <div class="report-box">
+            <div class="report-section">
+              <span class="section-label">[ AGENT SUMMARY ]</span>
+              <p id="claimSummaryText">Click 'GENERATE' to build your unsigned claim transaction.</p>
+            </div>
+            <div class="report-section">
+              <span class="section-label">[ RAW JSON PAYLOAD (READY FOR WALLET SIGN) ]</span>
+              <pre class="json-code" id="claimRawJson">{}</pre>
+            </div>
+            <div class="cta-actions">
+              <button class="btn-primary-mono" onclick="executeClaimInWallet()">SIGN & EXECUTE IN WALLET ↗</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mono-footer">
+    <div class="mono-container footer-flex">
+      <div>
+        <strong>WEB3MATE ALL-IN-ONE AGENT</strong> — OKX Agent #6809
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shuhaib90/web3mate">GITHUB</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // 3D Background
+    function init3DBackground() {
+      const canvas = document.getElementById('webgl-bg');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const geometry = new THREE.IcosahedronGeometry(12, 2);
+      const material = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.12 });
+      const sphere = new THREE.Mesh(geometry, material);
+      scene.add(sphere);
+
+      camera.position.z = 18;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        sphere.rotation.x += 0.001;
+        sphere.rotation.y += 0.0015;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+    init3DBackground();
+
+    // Tab Switcher
+    function switchTab(tabName) {
+      document.querySelectorAll('.pill-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(d => d.style.display = 'none');
+
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSub = document.getElementById('heroSub');
+
+      if (tabName === 'yield') {
+        event.target.classList.add('active');
+        document.getElementById('tabYield').style.display = 'block';
+        heroTitle.innerText = "GAS-OPTIMIZED DEFI YIELD ENGINE";
+        heroSub.innerText = "Multi-chain yield aggregator, gas friction advisor, smart money whale radar, and token security rug auditor.";
+      } else if (tabName === 'triage') {
+        event.target.classList.add('active');
+        document.getElementById('tabTriage').style.display = 'block';
+        heroTitle.innerText = "WEB3 SUPPORT TRIAGE & SIMULATION";
+        heroSub.innerText = "Diagnoses stuck transactions, failed DEX swaps, wrong network errors, and unrecoverable sends with read-only eth_call simulations.";
+      } else if (tabName === 'claim') {
+        event.target.classList.add('active');
+        document.getElementById('tabClaim').style.display = 'block';
+        heroTitle.innerText = "NON-CUSTODIAL AIRDROP CLAIM BUILDER";
+        heroSub.innerText = "Builds unsigned transaction payloads for target airdrop contracts with fixed 3% fee split. Zero custody, zero private keys.";
+      }
+    }
+
+    // Yield Logic
+    let selectedYieldToken = 'USDC';
+    let chartInstance = null;
+
+    function selectYieldToken(token) {
+      selectedYieldToken = token;
+      fetchYieldStrategy();
+    }
+
+    async function fetchYieldStrategy() {
+      const amt = document.getElementById('capitalInput').value || '1000';
+      try {
+        const res = await fetch(`/api/recommend?token=${selectedYieldToken}&amount=${amt}`);
+        const result = await res.json();
+        if (result.ok && result.data) {
+          document.getElementById('yieldVerdictText').innerText = result.data.strategy_summary;
+          renderChart(result.data.top_opportunities);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderChart(ops) {
+      const el = document.getElementById('yieldChart');
+      if (!el || typeof Chart === 'undefined') return;
+      const ctx = el.getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'TODAY'],
+          datasets: [{
+            label: 'Net APY (%)',
+            data: [4.2, 4.8, 5.1, 4.9, 5.4, 5.3, 5.59],
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Triage Logic
+    function setTriagePreset(issue, tx) {
+      document.getElementById('triageIssueInput').value = issue;
+      document.getElementById('triageTxInput').value = tx;
+      runTriageDiagnosis();
+    }
+
+    async function runTriageDiagnosis() {
+      const issue = document.getElementById('triageIssueInput').value;
+      const tx = document.getElementById('triageTxInput').value;
+
+      try {
+        const res = await fetch('/api/diagnose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ issue_description: issue, tx_hash: tx })
+        });
+        const result = await res.json();
+        if (result.ok && result.data) {
+          document.getElementById('triageDiagnosisText').innerText = result.data.diagnosis;
+          document.getElementById('triageNextStepText').innerText = result.data.next_step;
+          if (result.data.simulated_outcome) {
+            document.getElementById('triageSimText').innerText = `Status: ${result.data.simulated_outcome.would_succeed ? 'VERIFIED SUCCESS' : 'REVERTED'} | ${result.data.simulated_outcome.reasoning}`;
+          }
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    // Claim Logic
+    let currentClaimPayload = null;
+
+    async function generateUnsignedClaim() {
+      const wallet = document.getElementById('claimWalletInput').value;
+      const target = document.getElementById('claimTargetInput').value;
+      const calldata = document.getElementById('claimCalldataInput').value;
+      const chain = document.getElementById('claimChainInput').value;
+
+      try {
+        const res = await fetch('/api/prepare-claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ wallet_address: wallet, target_contract: target, claim_calldata: calldata, chain: chain })
+        });
+        const result = await res.json();
+        if (result.ok && result.data) {
+          currentClaimPayload = result.data.unsigned_transaction;
+          document.getElementById('claimSummaryText').innerText = currentClaimPayload.summary;
+          document.getElementById('claimRawJson').innerText = JSON.stringify(currentClaimPayload, null, 2);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function executeClaimInWallet() {
+      if (!currentClaimPayload) return;
+      const ethereum = window.okxwallet || window.ethereum;
+      if (!ethereum) { alert("Please connect your Web3 Wallet."); return; }
+      try {
+        const txHash = await ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{ from: document.getElementById('claimWalletInput').value, to: currentClaimPayload.to, data: currentClaimPayload.data, value: "0x0" }]
+        });
+        alert(`Claim Transaction Broadcasted!\n\nTxHash: ${txHash}`);
+      } catch (e) { console.log(e.message); }
+    }
+
+    fetchYieldStrategy();
+    generateUnsignedClaim();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "web3mate",
+  "version": "1.0.0",
+  "description": "Web3Mate — All-in-One Web3 Agent Companion (DeFi Yield Engine, Support Triage Agent & Claim Assist)",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-suite.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ethers": "^6.11.1"
+  }
+}
