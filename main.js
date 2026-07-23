@@ -4,11 +4,13 @@
  *  1. Yield Engine (YieldCompass)
  *  2. Support Triage & Simulation Engine (Fix It)
  *  3. Non-Custodial Airdrop Builder (ClaimAssist)
+ *  4. Anti-Drain Asset Rescue Engine (Flashbots / Private MEV Bundle)
  */
 
 const { generateYieldReport } = require("./services/yieldEngine");
 const { diagnoseIssue } = require("./services/triageEngine");
 const { prepareClaimTransaction } = require("./services/claimEngine");
+const { analyzeRescueFeasibility, prepareRescueBundle } = require("./services/rescueEngine");
 
 async function runWeb3Mate(action, params = {}) {
   const act = (action || "recommend").toLowerCase();
@@ -25,11 +27,17 @@ async function runWeb3Mate(action, params = {}) {
     return prepareClaimTransaction(params.wallet_address || "0x907955240bc7821150b79014c59329e4ad1f6a5f", params);
   }
 
+  if (act === "rescue" || act === "anti-drain") {
+    const feasibility = analyzeRescueFeasibility(params.compromised_wallet || "0x907955240bc7821150b79014c59329e4ad1f6a5f", params.asset_type, params.chain);
+    const bundle = prepareRescueBundle(params);
+    return { feasibility, rescue_bundle: bundle };
+  }
+
   return {
     ok: true,
     agent: "Web3Mate All-in-One Companion",
     agentId: 6809,
-    capabilities: ["Yield Engine", "Support Triage", "Non-Custodial Claim Assist"]
+    capabilities: ["Yield Engine", "Support Triage", "Non-Custodial Claim Assist", "Anti-Drain Asset Rescue"]
   };
 }
 
@@ -37,10 +45,16 @@ module.exports = {
   runWeb3Mate,
   generateYieldReport,
   diagnoseIssue,
-  prepareClaimTransaction
+  prepareClaimTransaction,
+  analyzeRescueFeasibility,
+  prepareRescueBundle
 };
 
 if (require.main === module) {
-  runWeb3Mate("yield", { token: "USDC", amount: "1000" })
-    .then(res => console.log(JSON.stringify(res, null, 2)));
+  runWeb3Mate("rescue", {
+    compromised_wallet: "0x907955240bc7821150b79014c59329e4ad1f6a5f",
+    safe_recipient_wallet: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+    asset_contract: "0x907955240bc7821150b79014c59329e4ad1f6a5f",
+    chain: "ethereum"
+  }).then(res => console.log(JSON.stringify(res, null, 2)));
 }

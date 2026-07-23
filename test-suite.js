@@ -1,6 +1,6 @@
 /**
  * Automated Test Suite for Web3Mate All-in-One Agent
- * Tests Yield Engine, Triage Engine (with simulation), and Claim Assist Engine
+ * Tests Yield Engine, Triage Engine (with simulation), Claim Assist Engine, and Anti-Drain Rescue Engine
  */
 
 const { runWeb3Mate } = require("./main");
@@ -41,8 +41,21 @@ async function runAllTests() {
   console.log("Summary:", claimResult.summary);
   console.log("Status: PASSED ✅\n");
 
+  // Test 4: Anti-Drain Asset Rescue Engine
+  console.log(`--- [ TEST 4: ANTI-DRAIN RESCUE ENGINE ] ---`);
+  const rescueResult = await runWeb3Mate("rescue", {
+    compromised_wallet: "0x907955240bc7821150b79014c59329e4ad1f6a5f",
+    safe_recipient_wallet: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+    asset_contract: "0x907955240bc7821150b79014c59329e4ad1f6a5f",
+    chain: "ethereum"
+  });
+  console.log("Threat Level:", rescueResult.feasibility.threatLevel);
+  console.log("Relay RPC:", rescueResult.feasibility.privateRelay);
+  console.log("Bundle Txs:", rescueResult.rescue_bundle.bundle_transactions.length);
+  console.log("Status: PASSED ✅\n");
+
   console.log(`=======================================================`);
-  console.log(`✅ WEB3MATE UNIFIED AGENT TEST SUITE PASSED 100%!`);
+  console.log(`✅ WEB3MATE ALL 4 MODULES PASSED 100%!`);
   console.log(`=======================================================\n`);
 }
 

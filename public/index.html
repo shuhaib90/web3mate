@@ -31,7 +31,7 @@
           </svg>
           WEB3MATE
         </a>
-        <span class="version-tag">v3.0 / ALL-IN-ONE COMPANION</span>
+        <span class="version-tag">v3.5 / ALL-IN-ONE COMPANION</span>
       </div>
 
       <!-- Tab Switcher Navigation -->
@@ -39,6 +39,7 @@
         <button class="pill-item active" onclick="switchTab('yield')">🌾 YIELD ENGINE</button>
         <button class="pill-item" onclick="switchTab('triage')">🛠️ SUPPORT TRIAGE</button>
         <button class="pill-item" onclick="switchTab('claim')">🎁 CLAIM ASSIST</button>
+        <button class="pill-item" onclick="switchTab('rescue')">🛡️ ANTI-DRAIN RESCUE</button>
       </nav>
 
       <div class="header-status">
@@ -67,7 +68,6 @@
 
     <!-- TAB 1: YIELD ENGINE -->
     <div id="tabYield" class="tab-content active">
-      <!-- Asset Selector -->
       <section class="asset-bar-mono">
         <span class="bar-label">SELECT TOKEN:</span>
         <div class="asset-buttons">
@@ -215,6 +215,57 @@
       </section>
     </div>
 
+    <!-- TAB 4: ANTI-DRAIN RESCUE -->
+    <div id="tabRescue" class="tab-content" style="display: none;">
+      <section class="grid-split">
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>ANTI-DRAIN RESCUE INPUTS</h2>
+            <span class="card-code">MEV BUNDLE: 04</span>
+          </div>
+          <div class="input-group-mono">
+            <label>COMPROMISED WALLET ADDRESS (TARGET)</label>
+            <input type="text" id="rescueCompromisedInput" value="0x907955240bc7821150b79014c59329e4ad1f6a5f">
+          </div>
+          <div class="input-group-mono">
+            <label>SAFE DESTINATION WALLET (SAFE RECIPIENT)</label>
+            <input type="text" id="rescueSafeInput" value="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">
+          </div>
+          <div class="input-group-mono">
+            <label>ASSET CONTRACT TO RESCUE (ERC-20 / NFT ADDRESS)</label>
+            <input type="text" id="rescueAssetInput" value="0x907955240bc7821150b79014c59329e4ad1f6a5f">
+          </div>
+          <div class="input-group-mono">
+            <label>CHAIN NETWORK</label>
+            <select id="rescueChainInput" class="mono-select">
+              <option value="ethereum">Ethereum (Flashbots Private RPC)</option>
+              <option value="base">Base (MEV-Blocker Private RPC)</option>
+              <option value="arbitrum">Arbitrum (Sequencer Private Relay)</option>
+              <option value="xlayer">OKX X Layer (Private Relay)</option>
+            </select>
+          </div>
+          <button class="btn-mono-action" onclick="buildRescueBundle()">BUILD PRIVATE MEV RESCUE BUNDLE</button>
+        </div>
+
+        <div class="mono-card">
+          <div class="card-title-bar">
+            <h2>PRIVATE MEV RESCUE BUNDLE PAYLOAD</h2>
+            <span class="mono-badge">[ MEMPOOL-BYPASS ]</span>
+          </div>
+          <div class="report-box">
+            <div class="report-section">
+              <span class="section-label">[ SWEEPER THREAT ANALYSIS ]</span>
+              <p id="rescueThreatText">Click 'BUILD PRIVATE MEV RESCUE BUNDLE' to calculate anti-drain feasibility.</p>
+            </div>
+            <div class="report-section">
+              <span class="section-label">[ 2-TX ATOMIC MEV BUNDLE PAYLOAD ]</span>
+              <pre class="json-code" id="rescueBundleJson">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -283,7 +334,33 @@
         document.getElementById('tabClaim').style.display = 'block';
         heroTitle.innerText = "NON-CUSTODIAL AIRDROP CLAIM BUILDER";
         heroSub.innerText = "Builds unsigned transaction payloads for target airdrop contracts with fixed 3% fee split. Zero custody, zero private keys.";
+      } else if (tabName === 'rescue') {
+        event.target.classList.add('active');
+        document.getElementById('tabRescue').style.display = 'block';
+        heroTitle.innerText = "ANTI-DRAIN ASSET RESCUE WORKFLOWS";
+        heroSub.innerText = "Constructs 2-tx atomic private MEV bundles (Flashbots / MEV-Blocker) to rescue tokens from compromised wallets without public mempool sweeper exposure.";
       }
+    }
+
+    // Rescue Logic
+    async function buildRescueBundle() {
+      const comp = document.getElementById('rescueCompromisedInput').value;
+      const safe = document.getElementById('rescueSafeInput').value;
+      const asset = document.getElementById('rescueAssetInput').value;
+      const chain = document.getElementById('rescueChainInput').value;
+
+      try {
+        const res = await fetch('/api/rescue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ compromised_wallet: comp, safe_recipient_wallet: safe, asset_contract: asset, chain: chain })
+        });
+        const result = await res.json();
+        if (result.ok && result.data) {
+          document.getElementById('rescueThreatText').innerText = `${result.data.feasibility.threatLevel} | Strategy: ${result.data.feasibility.recommendedStrategy} (${result.data.feasibility.privateRelay})`;
+          document.getElementById('rescueBundleJson').innerText = JSON.stringify(result.data.rescue_bundle, null, 2);
+        }
+      } catch (e) { console.error(e); }
     }
 
     // Yield Logic
@@ -395,6 +472,7 @@
 
     fetchYieldStrategy();
     generateUnsignedClaim();
+    buildRescueBundle();
   </script>
 
 </body>
